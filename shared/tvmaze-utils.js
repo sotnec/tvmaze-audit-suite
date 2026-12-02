@@ -170,6 +170,40 @@
     return new URLSearchParams(window.location.search).get(name) || '';
   }
 
+  function applyTheme(theme) {
+    if (typeof document === 'undefined') return;
+    const isLight = theme === 'light';
+    document.documentElement.classList.toggle('light-mode', isLight);
+  }
+
+  function initThemeToggle(buttonId = 'themeToggleBtn') {
+    if (typeof document === 'undefined') return;
+    let saved = 'dark';
+    try {
+      saved = localStorage.getItem('tvmaze_theme') || 'dark';
+    } catch (e) {}
+    applyTheme(saved);
+
+    const btn = document.getElementById(buttonId);
+    if (!btn) return;
+
+    const updateBtn = theme => {
+      btn.innerHTML = theme === 'light'
+        ? '<i class="fa-solid fa-moon"></i><span>Dark</span>'
+        : '<i class="fa-solid fa-sun text-amber-400"></i><span>Light</span>';
+    };
+    updateBtn(saved);
+
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('light-mode') ? 'dark' : 'light';
+      applyTheme(next);
+      updateBtn(next);
+      try {
+        localStorage.setItem('tvmaze_theme', next);
+      } catch (e) {}
+    });
+  }
+
   const api = {
     escapeHtml,
     copyTextToClipboard,
@@ -181,7 +215,8 @@
     matchesSelectedYear,
     getSafeCheckedShows,
     saveCheckedShows,
-    getQueryParam
+    getQueryParam,
+    initThemeToggle
   };
 
   global.TvmazeUtils = api;

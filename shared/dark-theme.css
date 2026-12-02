@@ -1,65 +1,79 @@
-/* Shared Dark Mode theme for TVmaze Audit Tools */
-html, body {
+/* Shared Dark/Light Mode theme for TVmaze Audit Tools */
+html:not(.light-mode),
+html:not(.light-mode) body {
   background-color: #020617 !important; /* slate-950 */
   color: #f1f5f9 !important; /* slate-100 */
 }
 
-header, footer {
+html:not(.light-mode) header,
+html:not(.light-mode) footer {
   background-color: rgba(15, 23, 42, 0.9) !important; /* slate-900 */
   border-color: #1e293b !important; /* slate-800 */
 }
 
-.bg-white {
+html:not(.light-mode) .bg-white {
   background-color: #0f172a !important; /* slate-900 */
 }
 
-.bg-slate-50 {
+html:not(.light-mode) .bg-slate-50 {
   background-color: #0b1120 !important;
 }
 
-.bg-slate-100 {
+html:not(.light-mode) .bg-slate-100 {
   background-color: #1e293b !important; /* slate-800 */
 }
 
-.bg-slate-200, .bg-slate-200\/70 {
+html:not(.light-mode) .bg-slate-200,
+html:not(.light-mode) .bg-slate-200\/70 {
   background-color: #1e293b !important;
 }
 
-.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-300 {
+html:not(.light-mode) .border-slate-100,
+html:not(.light-mode) .border-slate-200,
+html:not(.light-mode) .border-slate-200\/80,
+html:not(.light-mode) .border-slate-300 {
   border-color: #334155 !important; /* slate-700 */
 }
 
-.divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+html:not(.light-mode) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
   border-color: #1e293b !important;
 }
 
-.text-slate-900, .text-slate-800 {
+html:not(.light-mode) .text-slate-900,
+html:not(.light-mode) .text-slate-800 {
   color: #f8fafc !important; /* slate-50 */
 }
 
-.text-slate-700, .text-slate-600 {
+html:not(.light-mode) .text-slate-700,
+html:not(.light-mode) .text-slate-600 {
   color: #cbd5e1 !important; /* slate-300 */
 }
 
-.text-slate-500, .text-slate-400 {
+html:not(.light-mode) .text-slate-500,
+html:not(.light-mode) .text-slate-400 {
   color: #94a3b8 !important; /* slate-400 */
 }
 
-input, select, textarea {
+html:not(.light-mode) input,
+html:not(.light-mode) select,
+html:not(.light-mode) textarea {
   background-color: #020617 !important;
   color: #f1f5f9 !important;
   border-color: #334155 !important;
 }
 
-input::placeholder, textarea::placeholder {
+html:not(.light-mode) input::placeholder,
+html:not(.light-mode) textarea::placeholder {
   color: #64748b !important;
 }
 
-select option {
+html:not(.light-mode) select option {
   background-color: #0f172a;
   color: #f1f5f9;
 }
 
-.hover\:bg-slate-50\/80:hover, .hover\:bg-slate-100:hover, .hover\:bg-slate-200:hover {
+html:not(.light-mode) .hover\:bg-slate-50\/80:hover,
+html:not(.light-mode) .hover\:bg-slate-100:hover,
+html:not(.light-mode) .hover\:bg-slate-200:hover {
   background-color: #334155 !important;
 }

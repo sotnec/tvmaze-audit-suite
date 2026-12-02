@@ -30,11 +30,14 @@
             <p class="text-xs text-slate-500 font-medium">Audit TV show cast & character data</p>
           </div>
         </div>
-		<!-- Back to Hub Button -->
-          <a href="../index.html" class="inline-flex items-center space-x-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-sm font-medium transition-colors border border-slate-200 shadow-sm shrink-0">
+        <!-- Back to Hub & Theme Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="../index.html" class="inline-flex items-center space-x-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-sm font-medium transition-colors border border-slate-200 shadow-sm">
             <i class="fa-solid fa-arrow-left text-xs"></i>
             <span>Back to Hub</span>
           </a>
+          <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors border border-slate-200 shadow-sm"></button>
+        </div>
 
         <!-- Search Bar -->
         <div class="flex items-center gap-2 w-full md:w-auto">
@@ -308,6 +311,7 @@
 
   // On Load Initializer - supports ?showId= or ?q= deep links
   window.onload = function() {
+    TvmazeUtils.initThemeToggle('themeToggleBtn');
     bindGlobalEvents();
     const initialQuery = getQueryParam('showId') || getQueryParam('q');
     if (initialQuery) {

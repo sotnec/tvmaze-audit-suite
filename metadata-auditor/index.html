@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Show Metadata &amp; Artwork Auditor — TVmaze Ecosystem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="../shared/dark-theme.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="../index.html" class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Back to Hub">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-50 flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i>
+            Metadata &amp; External IDs Auditor
+          </h1>
+          <p class="text-xs text-slate-400">Audit missing poster, summary, genres, network/webChannel, officialSite &amp; IMDb/TVDB IDs</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition"></button>
+        <button id="exportBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium transition" disabled>
+          <i class="fa-solid fa-clipboard"></i>
+          <span>Export Issues</span>
+        </button>
+        <button id="clearBtn" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
+          <i class="fa-solid fa-trash-can"></i>
+          <span class="hidden sm:inline">Clear</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Search & Random Scan Controls -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Direct Search -->
+      <form id="searchForm" class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass text-indigo-400"></i>
+            Audit Specific Show
+          </h2>
+          <span class="text-xs text-slate-400">Title, ID, or TVmaze URL</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="searchInput" type="text" placeholder="e.g. Breaking Bad, 169, or tvmaze.com/shows/169" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="searchBtn" type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition inline-flex items-center gap-2">
+            <i class="fa-solid fa-search"></i>
+            <span>Audit</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Random Show Scan -->
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-shuffle text-amber-400"></i>
+            Random Show Scan
+          </h2>
+          <div class="flex items-center gap-2">
+            <label for="scanCountSelect" class="text-xs text-slate-400">Batch:</label>
+            <select id="scanCountSelect" class="px-2 py-1 rounded-md border border-slate-300 text-xs">
+              <option value="10">10 shows</option>
+              <option value="20" selected>20 shows</option>
+              <option value="35">35 shows</option>
+              <option value="50">50 shows</option>
+            </select>
+            <button id="randomScanBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium transition inline-flex items-center gap-2">
+              <i class="fa-solid fa-radar"></i>
+              <span>Scan Random</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="langSelect" class="block text-xs text-slate-400 mb-1">Language</label>
+            <select id="langSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm">
+              <option value="ALL">All Languages</option>
+              <option value="English">English</option>
+              <option value="Spanish">Spanish</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Korean">Korean</option>
+              <option value="French">French</option>
+              <option value="German">German</option>
+              <option value="Turkish">Turkish</option>
+            </select>
+          </div>
+          <div>
+            <label for="typeSelect" class="block text-xs text-slate-400 mb-1">Show Type</label>
+            <select id="typeSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm">
+              <option value="ALL">All Types</option>
+              <option value="Scripted">Scripted</option>
+              <option value="Animation">Animation</option>
+              <option value="Reality">Reality</option>
+              <option value="Documentary">Documentary</option>
+              <option value="Talk Show">Talk Show</option>
+              <option value="Game Show">Game Show</option>
+              <option value="Variety">Variety</option>
+            </select>
+          </div>
+          <div>
+            <label for="yearSelect" class="block text-xs text-slate-400 mb-1">Premiere Era</label>
+            <select id="yearSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm">
+              <option value="ALL">All Eras</option>
+              <option value="2020">2020s (2020+)</option>
+              <option value="2010">2010s (2010–2019)</option>
+              <option value="2000">2000s (2000–2009)</option>
+              <option value="1990">1990s (1990–1999)</option>
+              <option value="OLDER">Pre-1990</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats & Issue Filter Pills -->
+    <section class="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="filterPills" class="flex flex-wrap items-center gap-2">
+          <button type="button" data-filter="ALL" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-600 text-white transition">
+            All (<span id="countAll">0</span>)
+          </button>
+          <button type="button" data-filter="ISSUES_ONLY" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            With Issues (<span id="countIssues">0</span>)
+          </button>
+          <button type="button" data-filter="poster" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            <i class="fa-regular fa-image mr-1"></i>Missing Poster (<span id="countPoster">0</span>)
+          </button>
+          <button type="button" data-filter="summary" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            <i class="fa-solid fa-align-left mr-1"></i>Missing Summary (<span id="countSummary">0</span>)
+          </button>
+          <button type="button" data-filter="genres" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            <i class="fa-solid fa-tags mr-1"></i>Missing Genres (<span id="countGenres">0</span>)
+          </button>
+          <button type="button" data-filter="network" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            <i class="fa-solid fa-tv mr-1"></i>Missing Network/Web (<span id="countNetwork">0</span>)
+          </button>
+          <button type="button" data-filter="officialSite" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            <i class="fa-solid fa-globe mr-1"></i>Missing Official Site (<span id="countOfficialSite">0</span>)
+          </button>
+          <button type="button" data-filter="imdb" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            <i class="fa-solid fa-id-badge mr-1"></i>Missing IMDb (<span id="countImdb">0</span>)
+          </button>
+          <button type="button" data-filter="tvdb" class="filter-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            <i class="fa-solid fa-database mr-1"></i>Missing TVDB (<span id="countTvdb">0</span>)
+          </button>
+        </div>
+        <div id="statusText" class="text-xs text-slate-400">Ready to audit.</div>
+      </div>
+    </section>
+
+    <!-- Results Grid -->
+    <section id="resultsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div class="col-span-full bg-white border border-slate-200 rounded-xl p-10 text-center text-slate-400">
+        <i class="fa-solid fa-magnifying-glass-chart text-3xl mb-3 text-slate-500"></i>
+        <p class="text-sm">Search for a show by title, ID, or TVmaze URL, or run a Random Show Scan to audit metadata &amp; artwork.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 shadow-xl text-sm text-slate-100 translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMsg">Done</span>
+  </div>
+
+  <script src="../shared/tvmaze-utils.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const API_BASE = 'https://api.tvmaze.com';
+      const MAX_RANDOM_PAGES = 300;
+
+      const state = {
+        audits: [], // { show, missing: string[] }
+        activeFilter: 'ALL',
+        isBusy: false
+      };
+
+      const el = {
+        searchForm: document.getElementById('searchForm'),
+        searchInput: document.getElementById('searchInput'),
+        searchBtn: document.getElementById('searchBtn'),
+        randomScanBtn: document.getElementById('randomScanBtn'),
+        scanCountSelect: document.getElementById('scanCountSelect'),
+        exportBtn: document.getElementById('exportBtn'),
+        clearBtn: document.getElementById('clearBtn'),
+        filterPills: document.getElementById('filterPills'),
+        statusText: document.getElementById('statusText'),
+        resultsContainer: document.getElementById('resultsContainer'),
+        countAll: document.getElementById('countAll'),
+        countIssues: document.getElementById('countIssues'),
+        countPoster: document.getElementById('countPoster'),
+        countSummary: document.getElementById('countSummary'),
+        countGenres: document.getElementById('countGenres'),
+        countNetwork: document.getElementById('countNetwork'),
+        countOfficialSite: document.getElementById('countOfficialSite'),
+        countImdb: document.getElementById('countImdb'),
+        countTvdb: document.getElementById('countTvdb')
+      };
+
+      const ISSUE_LABELS = {
+        poster: 'Missing Poster',
+        summary: 'Missing Summary',
+        genres: 'Missing Genres',
+        network: 'Missing Network/Web',
+        officialSite: 'Missing Official Site',
+        imdb: 'Missing IMDb ID',
+        tvdb: 'Missing TVDB ID'
+      };
+
+      function auditShow(show) {
+        const missing = [];
+        if (!show.image?.medium) {
+          missing.push('poster');
+        }
+        const plainSummary = (show.summary || '').replace(/<[^>]*>/g, '').trim();
+        if (!plainSummary) {
+          missing.push('summary');
+        }
+        if (!Array.isArray(show.genres) || show.genres.length === 0) {
+          missing.push('genres');
+        }
+        if (!show.network && !show.webChannel) {
+          missing.push('network');
+        }
+        if (!show.officialSite) {
+          missing.push('officialSite');
+        }
+        if (!show.externals?.imdb) {
+          missing.push('imdb');
+        }
+        if (!show.externals?.thetvdb) {
+          missing.push('tvdb');
+        }
+        return { show, missing };
+      }
+
+      function parseShowQuery(raw) {
+        const trimmed = raw.trim();
+        if (!trimmed) return null;
+
+        const urlMatch = trimmed.match(/tvmaze\.com\/shows\/(\d+)/i);
+        if (urlMatch) {
+          return { type: 'id', value: urlMatch[1] };
+        }
+        if (/^\d+$/.test(trimmed)) {
+          return { type: 'id', value: trimmed };
+        }
+        return { type: 'query', value: trimmed };
+      }
+
+      function upsertAudits(newShows) {
+        const existingIds = new Set(state.audits.map(a => a.show.id));
+        for (const show of newShows) {
+          if (!show || !show.id || existingIds.has(show.id)) continue;
+          existingIds.add(show.id);
+          state.audits.unshift(auditShow(show));
+        }
+        render();
+      }
+
+      function setBusy(busy, message) {
+        state.isBusy = busy;
+        el.searchBtn.disabled = busy;
+        el.randomScanBtn.disabled = busy;
+        if (message) {
+          el.statusText.textContent = message;
+        }
+      }
+
+      async function handleSearch(e) {
+        e.preventDefault();
+        if (state.isBusy) return;
+
+        const parsed = parseShowQuery(el.searchInput.value);
+        if (!parsed) {
+          TvmazeUtils.showToast('Enter a show title, ID, or TVmaze URL', 'fa-circle-exclamation text-amber-400');
+          return;
+        }
+
+        setBusy(true, 'Searching TVmaze...');
+        try {
+          let shows = [];
+          if (parsed.type === 'id') {
+            const show = await TvmazeUtils.fetchJsonWithRetry(`${API_BASE}/shows/${parsed.value}`);
+            shows = [show];
+          } else {
+            const results = await TvmazeUtils.fetchJsonWithRetry(`${API_BASE}/search/shows?q=${encodeURIComponent(parsed.value)}`);
+            shows = results.map(r => r.show).filter(Boolean).slice(0, 12);
+          }
+
+          if (shows.length === 0) {
+            TvmazeUtils.showToast('No matching shows found', 'fa-circle-info text-slate-400');
+            setBusy(false, 'No results found.');
+            return;
+          }
+
+          upsertAudits(shows);
+          TvmazeUtils.showToast(`Audited ${shows.length} show${shows.length > 1 ? 's' : ''}`);
+          setBusy(false, `Audited ${state.audits.length} total show(s).`);
+        } catch (err) {
+          console.error(err);
+          TvmazeUtils.showToast(`Search failed: ${err.message}`, 'fa-circle-xmark text-rose-400');
+          setBusy(false, 'Search failed.');
+        }
+      }
+
+      async function handleRandomScan() {
+        if (state.isBusy) return;
+        const targetCount = parseInt(el.scanCountSelect.value, 10) || 20;
+        setBusy(true, `Scanning for ${targetCount} random shows...`);
+
+        try {
+          const collected = [];
+          const seenIds = new Set(state.audits.map(a => a.show.id));
+          const maxAttempts = 6;
+
+          for (let attempt = 0; attempt < maxAttempts && collected.length < targetCount; attempt++) {
+            const randomPage = Math.floor(Math.random() * MAX_RANDOM_PAGES);
+            const pageShows = await TvmazeUtils.fetchJsonWithRetry(`${API_BASE}/shows?page=${randomPage}`);
+            if (!Array.isArray(pageShows)) continue;
+
+            // Shuffle pageShows
+            for (let i = pageShows.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [pageShows[i], pageShows[j]] = [pageShows[j], pageShows[i]];
+            }
+
+            for (const show of pageShows) {
+              if (collected.length >= targetCount) break;
+              if (!show || !show.id || seenIds.has(show.id)) continue;
+              if (!TvmazeUtils.matchesSelectedLanguage(show.language)) continue;
+              if (!TvmazeUtils.matchesSelectedType(show.type)) continue;
+              if (!TvmazeUtils.matchesSelectedYear(show.premiered)) continue;
+
+              seenIds.add(show.id);
+              collected.push(show);
+            }
+          }
+
+          if (collected.length === 0) {
+            TvmazeUtils.showToast('No shows matched the selected filters', 'fa-circle-info text-amber-400');
+            setBusy(false, 'No matching shows found in random scan.');
+            return;
+          }
+
+          upsertAudits(collected);
+          TvmazeUtils.showToast(`Scanned ${collected.length} random shows`);
+          setBusy(false, `Scanned ${collected.length} shows (${state.audits.length} total).`);
+        } catch (err) {
+          console.error(err);
+          TvmazeUtils.showToast(`Random scan failed: ${err.message}`, 'fa-circle-xmark text-rose-400');
+          setBusy(false, 'Random scan failed.');
+        }
+      }
+
+      function getFilteredAudits() {
+        const f = state.activeFilter;
+        if (f === 'ALL') return state.audits;
+        if (f === 'ISSUES_ONLY') return state.audits.filter(a => a.missing.length > 0);
+        return state.audits.filter(a => a.missing.includes(f));
+      }
+
+      function updateCounts() {
+        const counts = {
+          all: state.audits.length,
+          issues: 0,
+          poster: 0,
+          summary: 0,
+          genres: 0,
+          network: 0,
+          officialSite: 0,
+          imdb: 0,
+          tvdb: 0
+        };
+
+        for (const a of state.audits) {
+          if (a.missing.length > 0) counts.issues++;
+          for (const key of a.missing) {
+            if (counts[key] !== undefined) counts[key]++;
+          }
+        }
+
+        el.countAll.textContent = counts.all;
+        el.countIssues.textContent = counts.issues;
+        el.countPoster.textContent = counts.poster;
+        el.countSummary.textContent = counts.summary;
+        el.countGenres.textContent = counts.genres;
+        el.countNetwork.textContent = counts.network;
+        el.countOfficialSite.textContent = counts.officialSite;
+        el.countImdb.textContent = counts.imdb;
+        el.countTvdb.textContent = counts.tvdb;
+
+        el.exportBtn.disabled = counts.issues === 0;
+      }
+
+      function renderPills() {
+        const buttons = el.filterPills.querySelectorAll('.filter-pill');
+        buttons.forEach(btn => {
+          const isActive = btn.dataset.filter === state.activeFilter;
+          btn.classList.toggle('bg-indigo-600', isActive);
+          btn.classList.toggle('text-white', isActive);
+          btn.classList.toggle('bg-slate-800', !isActive);
+          btn.classList.toggle('text-slate-300', !isActive);
+        });
+      }
+
+      function render() {
+        updateCounts();
+        renderPills();
+
+        const items = getFilteredAudits();
+        if (items.length === 0) {
+          el.resultsContainer.innerHTML = `
+            <div class="col-span-full bg-white border border-slate-200 rounded-xl p-10 text-center text-slate-400">
+              <i class="fa-solid fa-folder-open text-3xl mb-3 text-slate-500"></i>
+              <p class="text-sm">${state.audits.length === 0 ? 'Search for a show or run a Random Show Scan to begin.' : 'No shows match the selected issue filter.'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        el.resultsContainer.innerHTML = items.map(({ show, missing }) => {
+          const title = TvmazeUtils.escapeHtml(show.name || 'Untitled');
+          const url = TvmazeUtils.escapeHtml(show.url || `https://www.tvmaze.com/shows/${show.id}`);
+          const poster = show.image?.medium
+            ? `<img src="${TvmazeUtils.escapeHtml(show.image.medium)}" alt="${title}" class="w-20 h-28 object-cover rounded-lg border border-slate-700 shrink-0" loading="lazy" />`
+            : `<div class="w-20 h-28 rounded-lg border border-dashed border-rose-500/50 bg-rose-950/20 flex flex-col items-center justify-center text-rose-400 text-xs shrink-0"><i class="fa-regular fa-image text-lg mb-1"></i><span>No Poster</span></div>`;
+
+          const metaParts = [
+            show.language ? TvmazeUtils.escapeHtml(show.language) : null,
+            show.type ? TvmazeUtils.escapeHtml(show.type) : null,
+            show.premiered ? TvmazeUtils.escapeHtml(show.premiered.substring(0, 4)) : null
+          ].filter(Boolean);
+
+          const networkName = show.network?.name || show.webChannel?.name || null;
+
+          const badges = missing.length === 0
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><i class="fa-solid fa-check"></i>Complete</span>`
+            : missing.map(key => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30">${ISSUE_LABELS[key]}</span>`).join('');
+
+          return `
+            <article class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
+              <div class="flex gap-3.5">
+                ${poster}
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-100 hover:text-indigo-400 transition truncate" title="${title}">
+                      ${title}
+                    </a>
+                    <span class="text-xs text-slate-500 shrink-0">#${show.id}</span>
+                  </div>
+                  <p class="text-xs text-slate-400">${metaParts.join(' · ') || 'Unknown metadata'}</p>
+                  <p class="text-xs text-slate-400 truncate">
+                    <i class="fa-solid fa-tv mr-1 text-slate-500"></i>${networkName ? TvmazeUtils.escapeHtml(networkName) : '<span class="text-rose-400">No network/webChannel</span>'}
+                  </p>
+                  <p class="text-xs text-slate-400 truncate">
+                    <i class="fa-solid fa-tags mr-1 text-slate-500"></i>${Array.isArray(show.genres) && show.genres.length ? TvmazeUtils.escapeHtml(show.genres.join(', ')) : '<span class="text-rose-400">No genres</span>'}
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800">
+                ${badges}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      async function handleExport() {
+        const withIssues = getFilteredAudits().filter(a => a.missing.length > 0);
+        if (withIssues.length === 0) {
+          TvmazeUtils.showToast('No issues to export', 'fa-circle-info text-amber-400');
+          return;
+        }
+
+        const lines = withIssues.map(({ show, missing }) => {
+          const url = show.url || `https://www.tvmaze.com/shows/${show.id}`;
+          const labels = missing.map(k => ISSUE_LABELS[k]).join(', ');
+          return `[#${show.id}] ${show.name} (${url}) — ${labels}`;
+        });
+
+        await TvmazeUtils.copyTextToClipboard(lines.join('\n'));
+        TvmazeUtils.showToast(`Copied ${withIssues.length} issue(s) to clipboard`);
+      }
+
+      // Event Listeners
+      el.searchForm.addEventListener('submit', handleSearch);
+      el.randomScanBtn.addEventListener('click', handleRandomScan);
+      el.exportBtn.addEventListener('click', handleExport);
+      el.clearBtn.addEventListener('click', () => {
+        state.audits = [];
+        state.activeFilter = 'ALL';
+        el.statusText.textContent = 'Cleared.';
+        render();
+      });
+
+      el.filterPills.addEventListener('click', e => {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        state.activeFilter = btn.dataset.filter;
+        render();
+      });
+
+      if (window.TvmazeUtils?.initThemeToggle) {
+        TvmazeUtils.initThemeToggle('themeToggleBtn');
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
