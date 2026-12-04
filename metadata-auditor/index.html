@@ -94,6 +94,7 @@
               <option value="Spanish">Spanish</option>
               <option value="Japanese">Japanese</option>
               <option value="Korean">Korean</option>
+              <option value="Chinese">Chinese</option>
               <option value="French">French</option>
               <option value="German">German</option>
               <option value="Turkish">Turkish</option>
@@ -372,9 +373,14 @@
 
       function getFilteredAudits() {
         const f = state.activeFilter;
-        if (f === 'ALL') return state.audits;
-        if (f === 'ISSUES_ONLY') return state.audits.filter(a => a.missing.length > 0);
-        return state.audits.filter(a => a.missing.includes(f));
+        return state.audits.filter(a => {
+          if (!TvmazeUtils.matchesSelectedLanguage(a.show.language)) return false;
+          if (!TvmazeUtils.matchesSelectedType(a.show.type)) return false;
+          if (!TvmazeUtils.matchesSelectedYear(a.show.premiered)) return false;
+          if (f === 'ALL') return true;
+          if (f === 'ISSUES_ONLY') return a.missing.length > 0;
+          return a.missing.includes(f);
+        });
       }
 
       function updateCounts() {
@@ -516,6 +522,10 @@
         if (!btn) return;
         state.activeFilter = btn.dataset.filter;
         render();
+      });
+
+      ['langSelect', 'typeSelect', 'yearSelect'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', render);
       });
 
       if (window.TvmazeUtils?.initThemeToggle) {
