@@ -166,24 +166,24 @@
       </div>
     </div>
 
-    <!-- MDL CAST IMPORTER -->
-    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm mb-6">
+    <!-- MULTI-PLATFORM CAST IMPORTER (DEVRE DISI) -->
+    <div id="multiPlatformCastImporter" class="hidden bg-white border border-slate-200 rounded-xl p-5 shadow-sm mb-6">
       <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center gap-2">
-        <i class="fa-solid fa-table-list text-indigo-600"></i> MDL Cast Importer
+        <i class="fa-solid fa-table-list text-indigo-600"></i> Multi-Platform Cast Importer (MDL / TMDB / TVDB)
       </h3>
 
       <div class="mb-4">
-        <label for="mdlCastUrl" class="block text-xs font-semibold text-slate-600 mb-1">MyDramaList Cast URL</label>
+        <label for="mdlCastUrl" class="block text-xs font-semibold text-slate-600 mb-1">MyDramaList, TMDB, or TVDB Cast URL</label>
         <div class="flex flex-col sm:flex-row gap-2">
           <input type="url" id="mdlCastUrl" value=""
-            placeholder="https://mydramalist.com/52301-art-on/cast"
+            placeholder="https://mydramalist.com/.../cast, https://www.themoviedb.org/tv/.../cast, or https://thetvdb.com/series/...#castcrew"
             onkeyup="if(event.key === 'Enter') loadMdlCastList()"
             class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-500" />
           <button type="button" onclick="loadMdlCastList()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition flex items-center justify-center gap-2 shadow-sm">
             <i class="fa-solid fa-cloud-arrow-down"></i> Load Cast Table
           </button>
         </div>
-        <p id="mdlCastStatus" class="text-[11px] text-slate-400 mt-1">Paste an MDL cast URL and load the actor / character table.</p>
+        <p id="mdlCastStatus" class="text-[11px] text-slate-400 mt-1">Paste an MDL, TMDB, or TVDB cast URL to load the actor / character table.</p>
         <button type="button" onclick="toggleMdlManualPaste()" class="mt-2 text-[11px] font-semibold text-indigo-600 hover:underline">
           <i class="fa-solid fa-paste mr-1"></i> Proxy blocked? Paste MDL markdown/text manually
         </button>
@@ -838,9 +838,9 @@
   function loadMdlManualText() {
     const text = document.getElementById('mdlManualText')?.value || '';
     const status = document.getElementById('mdlCastStatus');
-    const entries = parseMdlCastMarkdown(text);
+    const entries = parseCastFromAnyPlatform(text);
     if (entries.length === 0) {
-      status.textContent = 'Could not detect MDL cast rows in the pasted text.';
+      status.textContent = 'Could not detect cast rows in the pasted text.';
       status.className = 'text-[11px] text-rose-500 mt-1';
       return;
     }
@@ -923,42 +923,112 @@
     const tableBody = document.getElementById('mdlCastTableBody');
     const actionsBar = document.getElementById('mdlCastActions');
 
-    let mdlUrl;
+    let targetUrl;
+    let platform = 'mdl';
     try {
-      mdlUrl = new URL(input.value.trim());
-      if (!/(^|\.)mydramalist\.com$/i.test(mdlUrl.hostname)) throw new Error('invalid-host');
-      const normalizedPath = mdlUrl.pathname.replace(/\/+$/, '');
-      mdlUrl.pathname = normalizedPath.endsWith('/cast') ? normalizedPath : `${normalizedPath}/cast`;
+      targetUrl = new URL(input.value.trim());
+      const host = targetUrl.hostname.toLowerCase();
+      const normalizedPath = targetUrl.pathname.replace(/\/+$/, '');
+
+      if (/(^|\.)mydramalist\.com$/.test(host)) {
+        platform = 'mdl';
+        targetUrl.pathname = normalizedPath.endsWith('/cast') ? normalizedPath : `${normalizedPath}/cast`;
+      } else if (/(^|\.)themoviedb\.org$/.test(host)) {
+        platform = 'tmdb';
+        targetUrl.pathname = normalizedPath.endsWith('/cast') ? normalizedPath : `${normalizedPath}/cast`;
+      } else if (/(^|\.)thetvdb\.com$/.test(host)) {
+        platform = 'tvdb';
+        targetUrl.pathname = normalizedPath;
+        targetUrl.hash = '';
+      } else {
+        throw new Error('invalid-host');
+      }
     } catch (error) {
-      status.textContent = 'Enter a valid MyDramaList cast URL.';
+      status.textContent = 'Enter a valid MyDramaList, TMDB, or TVDB cast URL.';
       status.className = 'text-[11px] text-rose-500 mt-1';
       return;
     }
 
-    status.textContent = 'Loading the MDL cast list...';
+    status.textContent = `Loading ${platform.toUpperCase()} cast list...`;
     status.className = 'text-[11px] text-indigo-600 mt-1';
     tableWrapper.classList.add('hidden');
     actionsBar.classList.add('hidden');
     tableBody.innerHTML = '';
 
-    const readerUrl = `https://r.jina.ai/https://${mdlUrl.hostname}${mdlUrl.pathname}${mdlUrl.search}`;
+    const readerUrl = `https://r.jina.ai/https://${targetUrl.hostname}${targetUrl.pathname}${targetUrl.search}`;
     fetch(readerUrl)
       .then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.text();
       })
       .then(markdown => {
-        const entries = parseMdlCastMarkdown(markdown);
+        const entries = platform === 'mdl'
+          ? parseMdlCastMarkdown(markdown)
+          : platform === 'tmdb'
+            ? parseTmdbCastMarkdown(markdown)
+            : parseTvdbCastMarkdown(markdown);
         if (entries.length === 0) throw new Error('empty-cast');
         renderMdlCastRows(entries);
-        status.textContent = `${entries.length} cast records loaded into the table.`;
+        status.textContent = `${entries.length} ${platform.toUpperCase()} cast records loaded into the table.`;
         status.className = 'text-[11px] text-emerald-600 mt-1';
       })
       .catch(error => {
-        console.error('Could not load the MDL cast list:', error);
-        status.textContent = 'Could not load the MDL list. Check the URL and try again.';
+        console.error('Could not load cast list:', error);
+        status.textContent = `Could not load ${platform.toUpperCase()} list. Check the URL or use manual paste.`;
         status.className = 'text-[11px] text-rose-500 mt-1';
       });
+  }
+
+  function parseCastFromAnyPlatform(markdown) {
+    const mdl = parseMdlCastMarkdown(markdown);
+    if (mdl.length > 0) return mdl;
+    const tmdb = parseTmdbCastMarkdown(markdown);
+    if (tmdb.length > 0) return tmdb;
+    return parseTvdbCastMarkdown(markdown);
+  }
+
+  function parseTmdbCastMarkdown(markdown) {
+    const lines = markdown.split(/\r?\n/).map(line => line.trim());
+    const entries = [];
+    for (let i = 0; i < lines.length; i++) {
+      const actorMatch = lines[i].match(/\[([^\]]+)\]\(https?:\/\/(?:www\.)?themoviedb\.org\/person\/[^)]+\)/i);
+      if (!actorMatch) continue;
+      const actor = actorMatch[1].replace(/\*\*/g, '').trim();
+      if (!actor || /^image$/i.test(actor)) continue;
+
+      let character = '';
+      for (let next = i + 1; next < Math.min(i + 5, lines.length); next++) {
+        const cand = lines[next];
+        if (!cand || cand.startsWith('![') || cand.startsWith('[![')) continue;
+        if (/themoviedb\.org\/person\//i.test(cand)) break;
+        character = cand.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '').trim();
+        if (character) break;
+      }
+      if (actor) entries.push({ actor, character: character || 'Unknown', role: 'Cast' });
+    }
+    return entries;
+  }
+
+  function parseTvdbCastMarkdown(markdown) {
+    const lines = markdown.split(/\r?\n/).map(line => line.trim());
+    const entries = [];
+    for (let i = 0; i < lines.length; i++) {
+      const actorMatch = lines[i].match(/\[([^\]]+)\]\(https?:\/\/(?:www\.)?thetvdb\.com\/people\/[^)]+\)/i);
+      if (!actorMatch) continue;
+      const actor = actorMatch[1].replace(/\*\*/g, '').trim();
+      if (!actor || /^image$/i.test(actor)) continue;
+
+      let character = '';
+      for (let next = i + 1; next < Math.min(i + 5, lines.length); next++) {
+        const cand = lines[next];
+        if (!cand || cand.startsWith('![') || cand.startsWith('[![')) continue;
+        if (/thetvdb\.com\/#castcrew//i.test(cand)) break;
+        character = cand.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '').trim();
+        if (character) break;
+      }
+      if (actor) entries.push({ actor, character: character || 'Unknown', role: 'Cast' });
+    }
+    return entries;
   }
 
   function updateMdlSelectedCount() {
